@@ -518,7 +518,7 @@
        depthWrite: false,
        opacity: i === layers - 1 ? 1.0 : 0.45
      });
-     var geo = new THREE.PlaneGeometry(4.6, 0.98);
+     var geo = new THREE.PlaneGeometry(3.2, 0.68);
      var mesh = new THREE.Mesh(geo, mat);
      mesh.position.z = i * 0.025;
      group.add(mesh);
@@ -977,7 +977,9 @@
    scene3d.add(fillLight);
 
    textGroup3d = create3DTextBanner();
-   textGroup3d.position.set(0, 1.75, 0);
+   textGroup3d.position.set(0, 2.75, 0);
+   var mobileScale = Math.min(1, (window.innerWidth / window.innerHeight) / 0.56);
+   textGroup3d.scale.set(mobileScale, mobileScale, mobileScale);
    scene3d.add(textGroup3d);
 
    cakeGroup3d = create3DCake();
@@ -1083,9 +1085,9 @@
    var t = time * 0.001;
 
    if (textGroup3d) {
-     textGroup3d.position.y = 1.75 + Math.sin(t * 2.2) * 0.11;
-     textGroup3d.rotation.y = Math.sin(t * 1.4) * 0.18;
-     textGroup3d.rotation.z = Math.cos(t * 1.6) * 0.025;
+     textGroup3d.position.y = 2.75 + Math.sin(t * 2.2) * 0.08;
+     textGroup3d.rotation.y = Math.sin(t * 1.4) * 0.14;
+     textGroup3d.rotation.z = Math.cos(t * 1.6) * 0.02;
    }
 
    if (cakeGroup3d) {
@@ -1131,6 +1133,10 @@
       camera3d.aspect = window.innerWidth / window.innerHeight;
       camera3d.updateProjectionMatrix();
       renderer3d.setSize(window.innerWidth, window.innerHeight);
+      if (textGroup3d) {
+        var mobileScale = Math.min(1, (window.innerWidth / window.innerHeight) / 0.56);
+        textGroup3d.scale.set(mobileScale, mobileScale, mobileScale);
+      }
     }
   }
   resizeCanvas();
