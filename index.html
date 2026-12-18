@@ -965,7 +965,7 @@
 
    // Fit text width to 90% of screen width on mobile, and a large 68% on desktop
    var isMobile = window.innerWidth < 600;
-   var targetWorldWidth = isMobile ? visibleWidth * 0.90 : Math.min(visibleWidth * 0.68, 7.6);
+   var targetWorldWidth = isMobile ? visibleWidth * 0.90 : Math.min(visibleWidth * 0.50, 5.4);
    var scale = targetWorldWidth / 3.2;
    textGroup3d.scale.set(scale, scale, scale);
 
