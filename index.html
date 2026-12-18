@@ -43,24 +43,106 @@
   }
   .milestone-toast {
     position: fixed;
-    top: 18px;
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%) translateY(-20px) scale(0.8);
+    transform: translate(-50%, -50%) scale(0.8);
     background: linear-gradient(135deg, #ffe08a 0%, #f6c453 50%, #f08a4b 100%);
     color: #3a2410;
     font-weight: 800;
-    font-size: 1rem;
-    padding: 8px 18px;
-    border-radius: 999px;
-    box-shadow: 0 8px 25px rgba(246, 196, 83, 0.45);
+    font-size: 1.55rem;
+    line-height: 1.25;
+    padding: 32px 32px 26px;
+    border-radius: 30px;
+    border: 3px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 22px 65px rgba(0, 0, 0, 0.65), 0 0 45px rgba(246, 196, 83, 0.75);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: min(420px, 92vw);
+    text-align: center;
     opacity: 0;
     pointer-events: none;
-    z-index: 1000;
-    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 2000;
+    transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
   .milestone-toast.show {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .milestone-toast .cake-hero {
+    font-size: 6.5rem;
+    line-height: 1;
+    display: inline-block;
+    filter: drop-shadow(0 10px 16px rgba(58, 36, 16, 0.3));
+    will-change: transform;
+    transform: translateY(0px) scale(1) rotate(0deg);
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .milestone-toast .cake-hero.dancing {
+    animation: cakeDance 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+  .milestone-toast .banner-text {
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+  }
+  .milestone-toast .banner-btn-row {
+    margin-top: 4px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .milestone-toast .banner-btn-row.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .milestone-toast .replay-btn,
+  .milestone-toast .banner-new-btn {
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  }
+  .milestone-toast .replay-btn {
+    border: 2px solid #3a2410;
+    background: #3a2410;
+    color: #ffe08a;
+    box-shadow: 0 6px 16px rgba(58, 36, 16, 0.3);
+  }
+  .milestone-toast .replay-btn:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 8px 20px rgba(58, 36, 16, 0.4);
+  }
+  .milestone-toast .banner-new-btn {
+    border: 2px solid #3a2410;
+    background: rgba(255, 255, 255, 0.38);
+    color: #3a2410;
+  }
+  .milestone-toast .banner-new-btn:hover {
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .milestone-toast .replay-btn:active,
+  .milestone-toast .banner-new-btn:active {
+    transform: scale(0.95);
+  }
+  @keyframes cakeDance {
+    0%, 100% { transform: translateY(0px) scale(1) rotate(0deg); }
+    25%      { transform: translateY(-10px) scale(1.08) rotate(-8deg); }
+    50%      { transform: translateY(0px) scale(1.03) rotate(0deg); }
+    75%      { transform: translateY(-10px) scale(1.08) rotate(8deg); }
   }
   .wrap {
     width: min(430px, 94vw);
@@ -125,7 +207,7 @@
     align-items: center;
     margin-bottom: 14px;
   }
-    .btn {
+  .btn {
     cursor: pointer;
     border: none;
     border-radius: 12px;
@@ -309,15 +391,6 @@
       <div class="board" id="board">
         <div class="cells" id="cells"></div>
       </div>
-      <div class="overlay" id="winOverlay">
-        <h2>🎂 Joyeux Anniversaire ! 🎂</h2>
-        <div class="bday-sub">Tu as atteint le 20 décembre !</div>
-        <p>Félicitations ! Continue de jouer pour battre ton record ou relance une partie.</p>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="keepPlaying">Continuer</button>
-          <button class="btn btn-ghost" id="winNewGame">Nouvelle partie</button>
-        </div>
-      </div>
       <div class="overlay" id="overOverlay">
         <h2>Partie terminée</h2>
         <p>Plus aucun mouvement possible. Lance une nouvelle partie et vise le 2012 !</p>
@@ -330,7 +403,8 @@
 
     <footer>
       <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> ou glisser • <kbd>U</kbd> pour annuler.
-    </footer>  </div>
+    </footer>
+  </div>
 
 <script>
 (function () {
@@ -345,13 +419,13 @@
   var cellsEl = document.getElementById('cells');
   var scoreEl = document.getElementById('score');
   var bestEl = document.getElementById('best');
-  var winOverlay = document.getElementById('winOverlay');
   var overOverlay = document.getElementById('overOverlay');
   var toastEl = document.getElementById('milestoneToast');
   var soundBtn = document.getElementById('soundToggle');
   var undoBtn = document.getElementById('undoBtn');
   var soundEnabled = true;
   var audioCtx = null;
+  var activeOscillators = new Array();
 
   function getAudioCtx() {
     if (!audioCtx) {
@@ -360,6 +434,15 @@
     }
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     return audioCtx;
+  }
+
+  function stopAllNotes() {
+    for (var i = 0; i < activeOscillators.length; i++) {
+      try {
+        activeOscillators[i].stop();
+      } catch (e) {}
+    }
+    activeOscillators = new Array();
   }
 
   function playNote(freq, startOffset, duration, type, vol) {
@@ -376,10 +459,15 @@
     gain.connect(ctx.destination);
     osc.start(ctx.currentTime + startOffset);
     osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    activeOscillators.push(osc);
+    osc.onended = function () {
+      var idx = activeOscillators.indexOf(osc);
+      if (idx !== -1) activeOscillators.splice(idx, 1);
+    };
   }
 
   function playMilestoneSound(val) {
-    if (!soundEnabled) return;
+    if (!soundEnabled) return 0;
     if (val === 4) {
       playNote(392.00, 0, 0.22, 'sine', 0.08);
     } else if (val === 8) {
@@ -420,6 +508,7 @@
       playNote(523.25, 0.62, 0.70, 'sine', 0.14);
       playNote(1046.50, 0.62, 0.70, 'sine', 0.14);
     } else if (val === 2012) {
+      stopAllNotes();
       var mel = new Array(
         261.63, 261.63, 293.66, 261.63, 349.23, 329.63,
         261.63, 261.63, 293.66, 261.63, 392.00, 349.23,
@@ -438,7 +527,9 @@
         playNote(mel[k] * 0.5, t, durs[k] * 0.92, 'sine', 0.10);
         t += durs[k];
       }
+      return t;
     }
+    return 0;
   }
 
   // --- Canvas Visual Celebration Engine ---
@@ -447,6 +538,7 @@
   var particles = new Array();
   var balloons = new Array();
   var animRunning = false;
+  var celebrationTimers = new Array();
   var COLORS = new Array('#ffe08a', '#f6c453', '#f08a4b', '#ff6b8b', '#5ce1e6', '#a29bfe', '#55efc4', '#ff7675');
 
   function resizeCanvas() {
@@ -454,6 +546,13 @@
     canvas.height = window.innerHeight;
   }
   resizeCanvas();
+
+  function clearCelebrationTimers() {
+    for (var i = 0; i < celebrationTimers.length; i++) {
+      clearTimeout(celebrationTimers[i]);
+    }
+    celebrationTimers = new Array();
+  }
 
   function spawnConfetti(count, originX, originY, spread) {
     for (var i = 0; i < count; i++) {
@@ -592,63 +691,143 @@
     }
   }
 
-  var toastTimer = null;
-  function showToast(text) {
-    toastEl.textContent = text;
+  var cakeStopTimer = null;
+
+  function hideBirthdayBanner() {
+    clearTimeout(cakeStopTimer);
+    clearCelebrationTimers();
+    stopAllNotes();
+    toastEl.classList.remove('show');
+  }
+
+  toastEl.addEventListener('click', function (e) {
+    if (e.target && e.target.closest('.banner-btn-row')) return;
+    hideBirthdayBanner();
+  });
+
+  function settleCakeSmoothly(cakeEl) {
+    if (!cakeEl) return;
+    var computedTransform = window.getComputedStyle(cakeEl).transform;
+    cakeEl.style.transform = (computedTransform && computedTransform !== 'none')
+      ? computedTransform
+      : 'translateY(0px) scale(1) rotate(0deg)';
+    cakeEl.classList.remove('dancing');
+    void cakeEl.offsetWidth;
+    requestAnimationFrame(function () {
+      cakeEl.style.transform = 'translateY(0px) scale(1) rotate(0deg)';
+    });
+  }
+
+  function showBirthdayBanner(songDurationSec) {
+    clearTimeout(cakeStopTimer);
+    toastEl.innerHTML =
+      '<div class="banner-text">JOYEUX ANNIVERSAIRE !!!</div>' +
+      '<div class="cake-hero dancing">🎂</div>' +
+      '<div class="banner-btn-row" id="bannerBtnRow">' +
+        '<button type="button" class="replay-btn" id="replayCelebrationBtn">🔄 Encore</button>' +
+        '<button type="button" class="banner-new-btn" id="bannerNewGameBtn">Nouvelle partie</button>' +
+      '</div>';
     toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.classList.remove('show');
-    }, 2200);
+
+    var replayBtn = document.getElementById('replayCelebrationBtn');
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        getAudioCtx();
+        launchFinaleCelebration();
+      });
+    }
+
+    var bannerNewBtn = document.getElementById('bannerNewGameBtn');
+    if (bannerNewBtn) {
+      bannerNewBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        buildBoard();
+      });
+    }
+
+    var durationMs = (songDurationSec && songDurationSec > 0 ? songDurationSec : 11.45) * 1000;
+    cakeStopTimer = setTimeout(function () {
+      var cakeEl = toastEl.querySelector('.cake-hero');
+      settleCakeSmoothly(cakeEl);
+      var btnRow = document.getElementById('bannerBtnRow');
+      if (btnRow) {
+        btnRow.classList.add('visible');
+      }
+    }, durationMs);
+  }
+
+  function launchFinaleCelebration() {
+    var cx = window.innerWidth / 2;
+    var cy = window.innerHeight / 2;
+    clearCelebrationTimers();
+    var songDuration = playMilestoneSound(2012);
+    showBirthdayBanner(songDuration);
+    spawnBalloons(32);
+    spawnConfetti(260, cx, cy * 0.7, 9.5);
+    celebrationTimers.push(setTimeout(function () { spawnBalloons(20); spawnConfetti(180, cx, cy * 0.6, 9); }, 1800));
+    celebrationTimers.push(setTimeout(function () { spawnConfetti(180, cx, cy * 0.5, 9.5); }, 3600));
+
+    var fwSpots = new Array(
+      new Array(0.25, 0.35), new Array(0.75, 0.32), new Array(0.5, 0.25),
+      new Array(0.3, 0.5), new Array(0.7, 0.48), new Array(0.2, 0.28),
+      new Array(0.8, 0.28), new Array(0.5, 0.4), new Array(0.38, 0.22),
+      new Array(0.62, 0.22)
+    );
+    for (var f = 0; f < fwSpots.length; f++) {
+      (function (idx) {
+        celebrationTimers.push(setTimeout(function () {
+          spawnFirework(window.innerWidth * fwSpots[idx][0], window.innerHeight * fwSpots[idx][1], 1.25);
+          if (idx % 2 === 0) {
+            spawnConfetti(75, window.innerWidth * fwSpots[idx][0], window.innerHeight * fwSpots[idx][1], 7.5);
+          }
+        }, idx * 550));
+      })(f);
+    }
+    celebrationTimers.push(setTimeout(function () {
+      spawnFirework(window.innerWidth * 0.5, window.innerHeight * 0.32, 1.65);
+      spawnConfetti(220, window.innerWidth * 0.5, window.innerHeight * 0.32, 10.5);
+    }, fwSpots.length * 550 + 300));
   }
 
   function triggerMilestone(val) {
     var cx = window.innerWidth / 2;
     var cy = window.innerHeight / 2;
+
+    if (val === 2012) {
+      launchFinaleCelebration();
+      return;
+    }
+
     playMilestoneSound(val);
 
     if (val === 4) {
       spawnConfetti(10, cx, cy, 3.5);
     } else if (val === 8) {
-      showToast('✨ Bien débuté : 8 !');
       spawnConfetti(18, cx, cy, 4);
     } else if (val === 16) {
-      showToast('💫 Joli : 16 !');
       spawnConfetti(28, cx, cy, 4.8);
-      spawnBalloons(2);
     } else if (val === 32) {
-      showToast('🎈 Bien joué : 32 !');
       spawnConfetti(42, cx, cy * 0.95, 5.5);
-      spawnBalloons(4);
     } else if (val === 64) {
-      showToast('🎉 Super : 64 !');
       spawnConfetti(65, cx, cy * 0.9, 6.2);
-      spawnBalloons(6);
       spawnFirework(cx, cy * 0.55, 0.85);
     } else if (val === 128) {
-      showToast('🌟 Bravo : 128 !');
       spawnConfetti(95, cx, cy * 0.85, 7);
-      spawnBalloons(8);
       spawnFirework(cx * 0.65, cy * 0.5, 0.95);
       setTimeout(function () { spawnFirework(cx * 1.35, cy * 0.5, 0.95); }, 450);
     } else if (val === 256) {
-      showToast('🎊 Incroyable : 256 !');
       spawnConfetti(130, cx, cy * 0.8, 7.8);
-      spawnBalloons(12);
       spawnFirework(cx * 0.5, cy * 0.48, 1.05);
       setTimeout(function () { spawnFirework(cx * 1.5, cy * 0.48, 1.05); }, 400);
       setTimeout(function () { spawnFirework(cx, cy * 0.35, 1.1); }, 800);
     } else if (val === 512) {
-      showToast('🔥 Fantastique : 512 !');
       spawnConfetti(155, cx, cy * 0.78, 8.2);
-      spawnBalloons(14);
       spawnFirework(cx * 0.4, cy * 0.45, 1.1);
       setTimeout(function () { spawnFirework(cx * 1.6, cy * 0.45, 1.1); }, 350);
       setTimeout(function () { spawnFirework(cx, cy * 0.3, 1.15); }, 700);
     } else if (val === 1006) {
-      showToast('🎆 Plus qu\'une étape : 1006 !');
       spawnConfetti(185, cx, cy * 0.75, 8.8);
-      spawnBalloons(18);
       var spots1006 = new Array(new Array(0.3, 0.45), new Array(0.7, 0.45), new Array(0.5, 0.3), new Array(0.5, 0.55));
       for (var s = 0; s < spots1006.length; s++) {
         (function (idx) {
@@ -657,36 +836,8 @@
           }, idx * 450);
         })(s);
       }
-    } else if (val === 2012) {
-      showToast('🎂 JOYEUX ANNIVERSAIRE — 2012 ! 🎂');
-      spawnBalloons(32);
-      spawnConfetti(260, cx, cy * 0.7, 9.5);
-      setTimeout(function () { spawnBalloons(20); spawnConfetti(180, cx, cy * 0.6, 9); }, 1800);
-      setTimeout(function () { spawnConfetti(180, cx, cy * 0.5, 9.5); }, 3600);
-
-      var fwSpots = new Array(
-        new Array(0.25, 0.35), new Array(0.75, 0.32), new Array(0.5, 0.25),
-        new Array(0.3, 0.5), new Array(0.7, 0.48), new Array(0.2, 0.28),
-        new Array(0.8, 0.28), new Array(0.5, 0.4), new Array(0.38, 0.22),
-        new Array(0.62, 0.22)
-      );
-      for (var f = 0; f < fwSpots.length; f++) {
-        (function (idx) {
-          setTimeout(function () {
-            spawnFirework(window.innerWidth * fwSpots[idx][0], window.innerHeight * fwSpots[idx][1], 1.25);
-            if (idx % 2 === 0) {
-              spawnConfetti(75, window.innerWidth * fwSpots[idx][0], window.innerHeight * fwSpots[idx][1], 7.5);
-            }
-          }, idx * 550);
-        })(f);
-      }
-      setTimeout(function () {
-        spawnFirework(window.innerWidth * 0.5, window.innerHeight * 0.32, 1.65);
-        spawnConfetti(220, window.innerWidth * 0.5, window.innerHeight * 0.32, 10.5);
-      }, fwSpots.length * 550 + 300);
     }
   }
-
 
   // --- Core Game State & Logic ---
   var tiles = new Array();
@@ -750,7 +901,7 @@
     won = prev.won;
     scoreEl.textContent = score;
     overOverlay.classList.remove('show');
-    if (!won) winOverlay.classList.remove('show');
+    if (!won) hideBirthdayBanner();
 
     if (soundEnabled) playNote(330.00, 0, 0.14, 'sine', 0.10);
   }
@@ -763,7 +914,8 @@
 
   function boardGeom() {
     var rect = boardEl.getBoundingClientRect();
-    var inner = rect.width - PAD * 2;
+    var w = rect.width || Math.min(430, window.innerWidth * 0.94) - 40;
+    var inner = w - PAD * 2;
     var cell = (inner - GAP * (SIZE - 1)) / SIZE;
     return { pad: PAD, gap: GAP, cell: cell };
   }
@@ -844,28 +996,29 @@
         if (t) lineTiles.push(t);
       }
       var slot = 0;
-      var i = 0;
-      while (i < lineTiles.length) {
-        var t = lineTiles[i];
+      var idx = 0;
+      while (idx < lineTiles.length) {
+        var curr = lineTiles[idx];
         var target = line[slot];
-        if (i + 1 < lineTiles.length && lineTiles[i + 1].value === t.value) {
-          var nv = nextValue(t.value);
+        if (idx + 1 < lineTiles.length && lineTiles[idx + 1].value === curr.value) {
+          var nv = nextValue(curr.value);
           gained += nv;
           moved = true;
-          removedIds.push(t.id, lineTiles[i + 1].id);
-          merges.push({ value: nv, row: target.r, col: target.c, sourceIds: new Array(t.id, lineTiles[i + 1].id) });
+          removedIds.push(curr.id, lineTiles[idx + 1].id);
+          merges.push({ value: nv, row: target.r, col: target.c, sourceIds: new Array(curr.id, lineTiles[idx + 1].id) });
           newTiles.push({ merged: true, value: nv, row: target.r, col: target.c });
-          i += 2;
+          idx += 2;
         } else {
-          if (t.row !== target.r || t.col !== target.c) moved = true;
-          newTiles.push({ merged: false, id: t.id, value: t.value, row: target.r, col: target.c });
-          i += 1;
+          if (curr.row !== target.r || curr.col !== target.c) moved = true;
+          newTiles.push({ merged: false, id: curr.id, value: curr.value, row: target.r, col: target.c });
+          idx += 1;
         }
         slot++;
       }
     }
     return { moved: moved, gained: gained, newTiles: newTiles, merges: merges, removedIds: removedIds };
   }
+
   function updateScore() {
     scoreEl.textContent = score;
     scoreEl.classList.remove('pulse');
@@ -957,9 +1110,6 @@
     }
     if (hasGoal && !won) {
       won = true;
-      setTimeout(function () {
-        winOverlay.classList.add('show');
-      }, 4200);
       return;
     }
     var empty = 0;
@@ -986,6 +1136,13 @@
     }
   }
 
+  function repositionAllTiles() {
+    for (var i = 0; i < tiles.length; i++) {
+      var el = elById.get(tiles[i].id);
+      if (el) positionTile(el, tiles[i].row, tiles[i].col);
+    }
+  }
+
   function buildBoard() {
     var existing = boardEl.querySelectorAll('.tile');
     for (var i = 0; i < existing.length; i++) existing[i].remove();
@@ -997,29 +1154,30 @@
     score = 0;
     won = false;
     busy = false;
-    winOverlay.classList.remove('show');
+    hideBirthdayBanner();
     overOverlay.classList.remove('show');
     scoreEl.textContent = '0';
     bestEl.textContent = best;
     spawnTile(false);
     spawnTile(false);
+    requestAnimationFrame(repositionAllTiles);
   }
 
   soundBtn.addEventListener('click', function () {
     soundEnabled = !soundEnabled;
     soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-    if (soundEnabled) playNote(523.25, 0, 0.15, 'sine', 0.12);
+    if (!soundEnabled) {
+      stopAllNotes();
+    } else {
+      playNote(523.25, 0, 0.15, 'sine', 0.12);
+    }
   });
 
   undoBtn.addEventListener('click', undoMove);
   document.getElementById('overUndoBtn').addEventListener('click', undoMove);
 
   document.getElementById('newGame').addEventListener('click', buildBoard);
-  document.getElementById('winNewGame').addEventListener('click', buildBoard);
   document.getElementById('overNewGame').addEventListener('click', buildBoard);
-  document.getElementById('keepPlaying').addEventListener('click', function () {
-    winOverlay.classList.remove('show');
-  });
 
   var testSteps = new Array(4, 8, 16, 32, 64, 128, 256, 512, 1006, 2012);
   var testIndex = 0;
@@ -1036,11 +1194,6 @@
       getAudioCtx();
       var val = testSteps[testIndex];
       triggerMilestone(val);
-      if (val === 2012) {
-        setTimeout(function () {
-          winOverlay.classList.add('show');
-        }, 4200);
-      }
       testIndex = (testIndex + 1) % testSteps.length;
       return;
     }
@@ -1073,13 +1226,14 @@
 
   window.addEventListener('resize', function () {
     resizeCanvas();
-    for (var i = 0; i < tiles.length; i++) {
-      var el = elById.get(tiles[i].id);
-      if (el) positionTile(el, tiles[i].row, tiles[i].col);
-    }
+    repositionAllTiles();
   });
 
-  buildBoard();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildBoard);
+  } else {
+    buildBoard();
+  }
 })();
 </script>
 </body>
