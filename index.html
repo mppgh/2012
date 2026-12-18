@@ -954,6 +954,30 @@
    return msm;
  }
 
+ var textBaseY = 3.2;
+
+ function update3DTextLayout() {
+   if (!camera3d || !textGroup3d) return;
+   var dist = camera3d.position.z - textGroup3d.position.z;
+   var vFov = (camera3d.fov * Math.PI) / 180;
+   var visibleHeight = 2 * Math.tan(vFov / 2) * dist;
+   var visibleWidth = visibleHeight * camera3d.aspect;
+
+   // Fit text width to 90% of screen width on mobile, and a large 68% on desktop
+   var isMobile = window.innerWidth < 600;
+   var targetWorldWidth = isMobile ? visibleWidth * 0.90 : Math.min(visibleWidth * 0.68, 7.6);
+   var scale = targetWorldWidth / 3.2;
+   textGroup3d.scale.set(scale, scale, scale);
+
+   // Position text halfway between the top of the screen and the top edge of the .wrap card
+   var wrapEl = document.querySelector('.wrap');
+   var cardTopPx = wrapEl ? wrapEl.getBoundingClientRect().top : window.innerHeight * 0.22;
+   var targetPixelY = Math.max(54, cardTopPx * 0.52);
+   var ndcY = 1 - (2 * targetPixelY) / window.innerHeight;
+   textBaseY = camera3d.position.y + ndcY * (visibleHeight / 2);
+   textGroup3d.position.y = textBaseY;
+ }
+ 
  function init3DCelebration() {
    if (renderer3d || typeof THREE === 'undefined') return;
    renderer3d = new THREE.WebGLRenderer({ canvas: canvas3d, alpha: true, antialias: true });
@@ -977,10 +1001,9 @@
    scene3d.add(fillLight);
 
    textGroup3d = create3DTextBanner();
-   textGroup3d.position.set(0, 2.75, 0);
-   var mobileScale = Math.min(1, (window.innerWidth / window.innerHeight) / 0.56);
-   textGroup3d.scale.set(mobileScale, mobileScale, mobileScale);
+   textGroup3d.position.set(0, 3.2, 0);
    scene3d.add(textGroup3d);
+   update3DTextLayout();
 
    cakeGroup3d = create3DCake();
    cakeGroup3d.position.set(0, -0.62, 0.3);
@@ -1085,9 +1108,9 @@
    var t = time * 0.001;
 
    if (textGroup3d) {
-     textGroup3d.position.y = 2.75 + Math.sin(t * 2.2) * 0.08;
-     textGroup3d.rotation.y = Math.sin(t * 1.4) * 0.14;
-     textGroup3d.rotation.z = Math.cos(t * 1.6) * 0.02;
+     textGroup3d.position.y = textBaseY + Math.sin(t * 2.2) * 0.06;
+     textGroup3d.rotation.y = Math.sin(t * 1.4) * 0.12;
+     textGroup3d.rotation.z = Math.cos(t * 1.6) * 0.018;
    }
 
    if (cakeGroup3d) {
@@ -1133,10 +1156,7 @@
       camera3d.aspect = window.innerWidth / window.innerHeight;
       camera3d.updateProjectionMatrix();
       renderer3d.setSize(window.innerWidth, window.innerHeight);
-      if (textGroup3d) {
-        var mobileScale = Math.min(1, (window.innerWidth / window.innerHeight) / 0.56);
-        textGroup3d.scale.set(mobileScale, mobileScale, mobileScale);
-      }
+      update3DTextLayout();
     }
   }
   resizeCanvas();
